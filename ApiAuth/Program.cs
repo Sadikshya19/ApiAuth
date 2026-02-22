@@ -25,9 +25,11 @@ namespace ApiAuth
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();   
+            builder.Services.AddOpenApi();
             //builder.WebHost.UseUrls("https://localhost:5001");
-
+            builder.Services.AddSwaggerGen(options =>
+            {
+            });
            var app = builder.Build();
 
             app.MapIdentityApi<IdentityUser>();
