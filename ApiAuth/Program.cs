@@ -1,4 +1,9 @@
 
+using ApiAuth.DataModel;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace ApiAuth
 {
     public class Program
@@ -7,6 +12,15 @@ namespace ApiAuth
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddDbContext<AuthDbContext>(options =>
+            {
+                options.UseInMemoryDatabase("AuthDb");
+            });
+
+            builder.Services.AddAuthorization();
+
+            builder.Services.AddIdentityApiEndpoints<IdentityUser>().AddEntityFrameworkStores<AuthDbContext>();
+
             // Add services to the container.
 
             builder.Services.AddControllers();
@@ -14,17 +28,22 @@ namespace ApiAuth
             builder.Services.AddOpenApi();   
             //builder.WebHost.UseUrls("https://localhost:5001");
 
-
            var app = builder.Build();
+
+            app.MapIdentityApi<IdentityUser>();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
-                app.UseReDoc(options =>
+                //app.UseReDoc(options =>
+                //{
+                //    options.RoutePrefix = "api-docs";
+                //    options.SpecUrl("/openapi/v1.json");
+                //});
+                app.UseSwaggerUI(options =>
                 {
-                    options.RoutePrefix = "api-docs";
-                    options.SpecUrl("/openapi/v1.json");
+                    options.SwaggerEndpoint("/openapi/v1.json", "version one");
                 });
             }
             
